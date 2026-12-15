@@ -1,0 +1,1663 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Gõ tiếng Việt — Luyện gõ &amp; Gõ tự do</title>
+<meta name="description" content="Luyện gõ tiếng Việt kiểu Telex: nhận mọi cách gõ miễn ra đúng chữ, chia đoạn chữ lớn dễ nhìn, sai tô đỏ khi hết từ. Kèm chế độ gõ văn bản tự do (không giới hạn / giới hạn 600 chữ) có đếm số chữ và thời gian. Chạy hoàn toàn trong trình duyệt, miễn phí." />
+<meta name="theme-color" content="#0f1419" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230f1419'/%3E%3Ctext x='50' y='70' font-size='58' text-anchor='middle' fill='%234cc9f0'%3E%C4%83%3C/text%3E%3C/svg%3E" />
+<style>
+  *{box-sizing:border-box}
+  :root{
+    --bg:#0f1419; --panel:#151d26; --panel2:#1b2531; --line:#25313e;
+    --txt:#dbe4ee; --dim:#5f7284; --soft:#8ea3b8;
+    --ok:#3ddc97; --okdim:#2f7d63; --bad:#ff5c7a; --hint:#ffd24a; --acc:#4cc9f0;
+  }
+  html,body{height:100%}
+  body{
+    margin:0; color:var(--txt);
+    background:radial-gradient(1100px 620px at 15% -15%, #182936 0%, var(--bg) 62%) fixed;
+    font-family:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;
+    -webkit-tap-highlight-color:transparent;
+  }
+  [hidden]{display:none !important}
+  .app{max-width:1040px;margin:0 auto;padding:0 16px 22px;display:flex;flex-direction:column;min-height:100vh;gap:12px}
+  .page{display:flex;flex-direction:column;gap:12px;flex:1;padding-top:14px}
+
+  /* ---------------- thanh menu ---------------- */
+  .nav{
+    position:sticky;top:0;z-index:40;display:flex;align-items:center;justify-content:space-between;gap:12px;
+    padding:10px 0;background:rgba(15,20,25,.9);backdrop-filter:blur(12px);
+    border-bottom:1px solid var(--line);
+  }
+  .brand{display:inline-flex;align-items:center;gap:9px;text-decoration:none;color:var(--txt);
+    font-weight:700;font-size:.95rem;letter-spacing:.2px;white-space:nowrap}
+  .brand .logo{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;
+    background:linear-gradient(160deg,#2c7ea1,#1b2531);border:1px solid #2f8fb8;color:#eaf8ff;
+    font-size:1rem;font-weight:700}
+  .navlinks{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none}
+  .navlinks::-webkit-scrollbar{display:none}
+  .navlinks a{display:inline-flex;align-items:center;gap:6px;padding:9px 13px;border-radius:10px;
+    color:var(--soft);text-decoration:none;font-size:.85rem;border:1px solid transparent;
+    transition:.15s;white-space:nowrap}
+  .navlinks a:hover{background:var(--panel2);color:var(--txt)}
+  .navlinks a.on{background:linear-gradient(180deg,#22303e,#1b2531);border-color:#2f4a63;
+    color:#eaf8ff;font-weight:600}
+
+  /* ---------------- chung ---------------- */
+  .pagehead{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+  h1{font-size:1.22rem;margin:0;letter-spacing:.2px}
+  .sub{font-size:.71rem;color:var(--dim);display:block;margin-top:3px;line-height:1.5}
+  .stats{display:flex;gap:7px;flex-wrap:wrap}
+  .stat{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:62px;
+    padding:6px 9px;background:var(--panel);border:1px solid var(--line);border-radius:11px}
+  .stat b{font-size:1.02rem;color:var(--acc);font-variant-numeric:tabular-nums;line-height:1.25}
+  .stat span{font-size:.58rem;color:var(--dim);text-transform:uppercase;letter-spacing:.06em;text-align:center}
+
+  .toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  button{
+    font:inherit;font-size:.84rem;color:var(--txt);background:var(--panel2);border:1px solid var(--line);
+    padding:9px 13px;border-radius:11px;cursor:pointer;transition:.15s;line-height:1;
+  }
+  button:hover{background:#22303e;border-color:#33455a}
+  button:active{transform:translateY(1px)}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  button.primary{background:linear-gradient(180deg,#2c7ea1,#22667f);border-color:#2f8fb8;color:#eaf8ff;font-weight:600}
+  button.primary:hover{filter:brightness(1.12)}
+  button.ghost{background:transparent}
+  .chk{display:inline-flex;align-items:center;gap:6px;font-size:.8rem;color:var(--soft);
+    padding:8px 11px;border:1px solid var(--line);border-radius:11px;cursor:pointer;user-select:none;background:var(--panel)}
+  .chk input{accent-color:var(--acc);cursor:pointer}
+  .chk select{background:transparent;border:0;color:var(--txt);font:inherit;font-size:.8rem;outline:none;cursor:pointer;padding:0 2px}
+  .chk select option{background:#1b2531;color:#dbe4ee}
+  .spacer{flex:1}
+
+  /* ---------------- trang chủ ---------------- */
+  .hero{padding:18px 0 2px}
+  .hero h1{font-size:clamp(1.5rem,4.2vw,2.2rem);line-height:1.28;margin:0 0 10px;letter-spacing:-.01em}
+  .hero h1 em{color:var(--acc);font-style:normal}
+  .hero p{color:var(--soft);font-size:.95rem;line-height:1.8;margin:0;max-width:660px}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(255px,1fr));gap:13px;margin:20px 0 4px}
+  .card{display:flex;flex-direction:column;gap:8px;padding:20px;border-radius:18px;
+    background:linear-gradient(180deg,#16202a,#121a22);border:1px solid var(--line);
+    text-decoration:none;color:inherit;transition:.18s}
+  .card:hover{border-color:#2f4a63;transform:translateY(-2px);box-shadow:0 18px 36px -28px #000}
+  .card .ico{font-size:1.5rem;line-height:1}
+  .card h3{margin:0;font-size:1.05rem}
+  .card p{margin:0;color:var(--dim);font-size:.84rem;line-height:1.7}
+  .card .go{margin-top:auto;padding-top:6px;color:var(--acc);font-size:.83rem;font-weight:600}
+  .feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:9px;margin-top:10px}
+  .feat div{padding:12px 14px;border-radius:12px;background:var(--panel);border:1px solid var(--line);
+    font-size:.8rem;color:var(--dim);line-height:1.6}
+  .feat b{color:var(--txt);display:block;margin-bottom:3px;font-size:.86rem}
+  .homefoot{color:#465769;font-size:.76rem;line-height:1.7;padding:8px 0 0}
+
+  /* ---------------- luyện gõ ---------------- */
+  #board{
+    flex:1;min-height:46vh;overflow:auto;
+    background:linear-gradient(180deg,#141c25,#121a22);
+    border:1px solid var(--line);border-radius:18px;
+    padding:38px 32px 30px;
+    font-family:ui-monospace,"SF Mono",Menlo,Consolas,"Courier New",monospace;
+    font-size:clamp(1.34rem, 2.5vw + .78rem, 2.1rem);
+    line-height:2.15;letter-spacing:.4px;
+    white-space:pre-wrap;overflow-wrap:break-word;outline:none;
+    box-shadow:0 18px 50px -30px #000 inset;
+    scroll-behavior:smooth;
+  }
+  #board:focus{border-color:#2f4a63}
+  #board.fade{animation:segIn .22s ease-out}
+  @keyframes segIn{from{opacity:.25;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+  .kbd{position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0;border:0;padding:0;
+    font-size:16px}                    /* 16px: tránh iOS tự zoom khi focus ô gõ ẩn */
+
+  .w{position:relative;display:inline-block;line-height:1.42;color:var(--dim);
+     transition:color .16s ease;border-radius:3px}
+  .w.done{color:var(--okdim)}
+  .w.flash{color:var(--ok);transition:none}
+  .w.cur{color:var(--txt)}
+  .w.skip{color:#465769;text-decoration:line-through;text-decoration-color:#3c4c5c}
+  .w .c-ty{color:var(--txt)}
+  .w .c-ok{color:var(--ok)}
+  .w .c-bad{color:var(--bad);text-decoration:underline wavy rgba(255,92,122,.7);text-underline-offset:5px}
+  .w .rest{color:var(--soft);opacity:.42}
+  .w.badword .c-ok{color:#b58d97}
+  .w.badword .c-bad{color:#ff3d63;font-weight:700}
+  .w.badword.shake{animation:shake .2s ease-in-out}
+  @keyframes shake{0%,100%{transform:translateX(0)}30%{transform:translateX(-3px)}70%{transform:translateX(3px)}}
+
+  .caret{display:inline-block;width:2px;height:.92em;background:var(--acc);
+    vertical-align:-.1em;margin:0 1px;border-radius:2px;animation:blink 1.05s steps(1) infinite}
+  @keyframes blink{50%{opacity:0}}
+
+  #status{font-size:.8rem;color:var(--dim);line-height:1.65;min-height:20px}
+  #status b{color:var(--soft)}
+  #status .no{color:var(--bad)}
+  #status .yes{color:var(--ok)}
+  #status .k{color:var(--soft);opacity:.85}
+
+  .result{display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center;min-height:100%;text-align:center;font-family:inherit;padding:18px 0}
+  .result h2{font-size:1.5rem;margin:0;color:var(--ok)}
+  .result p{margin:0;color:var(--soft);font-size:.98rem;line-height:1.9}
+  .result .big{font-size:2.2rem;color:var(--acc);font-weight:700}
+  .wronglist{width:100%;max-width:600px;max-height:40vh;overflow:auto;text-align:left;
+    border:1px solid var(--line);border-radius:12px;background:#121a22;padding:10px 14px 12px;font-size:.88rem;line-height:2}
+  .wronglist::-webkit-scrollbar{width:8px}
+  .wronglist::-webkit-scrollbar-thumb{background:#2b3a49;border-radius:8px}
+  .wronglist .t{color:var(--dim);font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px}
+  .wronglist .row2{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+  .wronglist .got{color:var(--bad);text-decoration:line-through;text-decoration-thickness:1px}
+  .wronglist .fix{color:var(--ok)}
+  .wronglist .key{color:var(--soft);opacity:.8;font-size:.78em}
+
+  .modal{position:fixed;inset:0;background:rgba(6,10,14,.78);backdrop-filter:blur(4px);
+    display:none;align-items:center;justify-content:center;padding:18px;z-index:50}
+  .modal.open{display:flex}
+  .sheet{background:var(--panel);border:1px solid var(--line);border-radius:18px;
+    width:min(680px,100%);max-height:86vh;overflow:auto;padding:22px}
+  .sheet h2{margin:0 0 6px;font-size:1.1rem}
+  .muted{color:var(--dim);font-size:.83rem;margin:0 0 14px;line-height:1.6}
+  #modalText{width:100%;height:200px;background:#0d141b;color:var(--txt);
+    border:1px solid var(--line);border-radius:12px;padding:14px;font:inherit;font-size:.92rem;
+    resize:vertical;outline:none;line-height:1.6}
+  #modalText:focus{border-color:#2f4a63}
+  .row{display:flex;gap:10px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+  #foot{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;justify-content:space-between;
+    font-size:.8rem;color:var(--dim);min-height:22px}
+  #foot .khint{color:var(--soft);opacity:.55;letter-spacing:.4px;white-space:nowrap;
+    font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:.94em}
+  .samples{display:grid;gap:9px;margin-bottom:6px}
+  .sample{display:block;width:100%;text-align:left;padding:12px 14px;line-height:1.5;
+    background:var(--panel2);border:1px solid var(--line);border-radius:12px}
+  .sample b{display:block;font-size:.9rem;margin-bottom:2px;color:var(--acc)}
+  .sample span{font-size:.77rem;color:var(--dim)}
+
+  /* ---------------- gõ tự do ---------------- */
+  .pill{display:inline-flex;align-items:center;gap:7px;padding:9px 14px;border-radius:11px;
+    border:1px solid var(--line);background:var(--panel);color:var(--soft);font-size:.84rem;cursor:pointer}
+  .pill:hover{background:#22303e;color:var(--txt)}
+  .pill.on{background:linear-gradient(180deg,#2c7ea1,#22667f);border-color:#2f8fb8;color:#eaf8ff;font-weight:600}
+  .limwrap{display:flex;align-items:center;gap:10px;font-size:.78rem;color:var(--dim)}
+  .bar{flex:1;height:7px;border-radius:7px;background:#1b2531;overflow:hidden;border:1px solid var(--line)}
+  .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#3ddc97,#4cc9f0);transition:width .18s}
+  .bar.full i{background:linear-gradient(90deg,#ffd24a,#ff5c7a)}
+  .bar.full{border-color:#5a4350}
+
+  #freeText{
+    flex:1;width:100%;min-height:46vh;resize:vertical;
+    background:linear-gradient(180deg,#141c25,#121a22);
+    border:1px solid var(--line);border-radius:18px;
+    padding:28px 28px 32px;color:var(--txt);
+    font-family:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+    font-size:clamp(1.05rem, .55vw + .92rem, 1.28rem);
+    line-height:1.95;letter-spacing:.2px;outline:none;
+    box-shadow:0 18px 50px -30px #000 inset;
+  }
+  #freeText:focus{border-color:#2f4a63}
+  #freeText.locked{border-color:#6d4a58;box-shadow:0 0 0 1px rgba(255,92,122,.18) inset,0 18px 50px -30px #000 inset}
+  #freeText[readonly]{opacity:.92}
+  #freeText::placeholder{color:#3f5265}
+
+  #freeFoot{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;justify-content:space-between;
+    font-size:.8rem;color:var(--dim);min-height:22px}
+
+  .free-result{border:1px solid #2f4a63;border-radius:18px;padding:20px 22px;
+    background:linear-gradient(180deg,#16242e,#121a22);display:flex;flex-direction:column;gap:14px}
+  .free-result h2{margin:0;font-size:1.15rem;color:var(--ok)}
+  .rgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+  .rgrid div{background:#101821;border:1px solid var(--line);border-radius:13px;padding:12px 10px;text-align:center}
+  .rgrid b{display:block;font-size:1.45rem;color:var(--acc);font-variant-numeric:tabular-nums;line-height:1.25}
+  .rgrid span{font-size:.66rem;color:var(--dim);text-transform:uppercase;letter-spacing:.05em}
+
+  @media (max-width:640px){
+    .app{padding:0 12px 18px;gap:10px}
+    .page{padding-top:10px;gap:10px}
+    #board{padding:30px 16px 26px;line-height:2.25;min-height:42vh}
+    #freeText{padding:20px 16px 24px;min-height:44vh}
+    .stat{min-width:54px;padding:5px 7px}
+    .stat b{font-size:.9rem}
+    h1{font-size:1.06rem}
+    .chk{font-size:.76rem;padding:7px 9px}
+    .brand span{display:none}
+    .navlinks a{padding:8px 10px;font-size:.8rem}
+    .navlinks a i{display:none}
+    .hero{padding-top:8px}
+    .card{padding:16px}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <nav class="nav">
+    <a class="brand" href="#home"><span class="logo">ă</span><span>Gõ Tiếng Việt</span></a>
+    <div class="navlinks">
+      <a href="#home" data-page="home"><i>🏠</i> Trang chủ</a>
+      <a href="#luyen" data-page="luyen"><i>⌨️</i> Luyện gõ</a>
+      <a href="#tudo" data-page="tudo"><i>✍️</i> Gõ tự do</a>
+    </div>
+  </nav>
+
+  <!-- ============ TRANG CHỦ ============ -->
+  <section class="page" id="page-home">
+    <div class="hero">
+      <h1>Gõ tiếng Việt <em>mượt</em> — kiểu gì cũng ra đúng chữ</h1>
+      <p>Bộ gõ Telex hiểu hàng chục cách bấm phím khác nhau cho cùng một từ: <b>quee</b> hay <b>que e</b> đều ra <b>quê</b>, <b>huongw</b> hay <b>huowng</b> đều ra <b>hương</b>. Không cần nhớ khuôn — miễn chữ cuối cùng đúng là được.</p>
+    </div>
+
+    <div class="cards">
+      <a class="card" href="#luyen">
+        <span class="ico">⌨️</span>
+        <h3>Luyện gõ văn bản</h3>
+        <p>Gõ theo bài mẫu hoặc văn bản bạn tự dán. Có WPM, độ chính xác, chia đoạn chữ lớn, gõ sai tô đỏ khi hết từ.</p>
+        <span class="go">Vào luyện gõ →</span>
+      </a>
+      <a class="card" href="#tudo">
+        <span class="ico">✍️</span>
+        <h3>Gõ văn bản tự do</h3>
+        <p>Không chữ mẫu, không gợi ý, không chấm đúng sai. Viết thoải mái — có đếm số chữ và bấm giờ.</p>
+        <span class="go">Vào gõ tự do →</span>
+      </a>
+    </div>
+
+    <div class="feat">
+      <div><b>Nhận mọi kiểu gõ</b>Dấu đi kèm chữ hay để cuối từ đều tính đúng, không bắt bạn gõ theo một khuôn.</div>
+      <div><b>Chữ to, từng đoạn</b>Văn bản dài được chia đoạn vừa mắt, không phải nhìn cả bài một lúc.</div>
+      <div><b>Sai mới tô đỏ</b>Đang gõ thì không làm phiền — hết từ mới chấm, chỉ tô đỏ đúng chỗ lệch.</div>
+      <div><b>Chạy offline</b>Một file duy nhất, không cần mạng, không cần tài khoản, miễn phí.</div>
+    </div>
+
+    <p class="homefoot">Mẹo: ở chế độ luyện gõ, <b>Tab</b> bỏ qua từ, <b>Esc</b> xoá từ đang gõ, <b>Backspace</b> lùi một phím.</p>
+  </section>
+
+  <!-- ============ LUYỆN GÕ ============ -->
+  <section class="page" id="page-luyen" hidden>
+    <div class="pagehead">
+      <div>
+        <h1>Luyện gõ văn bản</h1>
+        <span class="sub">Gõ theo bài mẫu — nhận mọi kiểu gõ, hết từ mới chấm.</span>
+      </div>
+      <div class="stats">
+        <div class="stat"><b id="sWpm">0</b><span>WPM</span></div>
+        <div class="stat"><b id="sAcc">100%</b><span>Chính xác</span></div>
+        <div class="stat"><b id="sErr">0</b><span>Từ sai</span></div>
+        <div class="stat"><b id="sProg">0%</b><span>Tiến độ</span></div>
+        <div class="stat"><b id="sSeg">1/1</b><span>Đoạn</span></div>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <button id="btnSample">📚 Bài mẫu</button>
+      <button id="btnPaste">📋 Dán văn bản</button>
+      <button id="btnRestart">↺ Làm lại</button>
+      <label class="chk"><input type="checkbox" id="chkSound" checked /> Âm thanh</label>
+      <label class="chk"><input type="checkbox" id="chkStrict" /> Ẩn chữ mẫu</label>
+      <label class="chk">Đoạn
+        <select id="selChunk" aria-label="Số từ mỗi đoạn">
+          <option value="8">ngắn</option>
+          <option value="12" selected>vừa</option>
+          <option value="18">dài</option>
+          <option value="1000">cả bài</option>
+        </select>
+      </label>
+    </div>
+
+    <input id="kbd" class="kbd" type="text" inputmode="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Ô gõ" />
+    <main id="board" tabindex="0"></main>
+    <footer id="foot">
+      <span id="status">Bấm vào khung văn bản rồi gõ.</span>
+      <span id="khint" class="khint"></span>
+    </footer>
+  </section>
+
+  <!-- ============ GÕ TỰ DO ============ -->
+  <section class="page" id="page-tudo" hidden>
+    <div class="pagehead">
+      <div>
+        <h1>Gõ văn bản tự do</h1>
+        <span class="sub">Viết theo ý bạn — không chữ mẫu, không gợi ý, không chấm đúng sai.</span>
+      </div>
+      <div class="stats">
+        <div class="stat"><b id="fWords">0</b><span>Số chữ</span></div>
+        <div class="stat"><b id="fChars">0</b><span>Ký tự</span></div>
+        <div class="stat"><b id="fTime">00:00</b><span>Thời gian</span></div>
+        <div class="stat"><b id="fWpm">0</b><span>Chữ/phút</span></div>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <button class="pill on" id="pillFree" data-mode="free">♾️ Không giới hạn số chữ</button>
+      <button class="pill" id="pillLimit" data-mode="limit">🔒 Giới hạn 600 chữ</button>
+      <span class="spacer"></span>
+      <button class="primary" id="btnFreeFinish">✓ Hoàn thành</button>
+      <button class="ghost" id="btnFreeReset">↺ Viết lại</button>
+    </div>
+
+    <div class="limwrap" id="limWrap" hidden>
+      <div class="bar" id="limBar"><i></i></div>
+      <span id="limTxt">0 / 600 chữ</span>
+    </div>
+
+    <textarea id="freeText" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="Bắt đầu gõ ở đây…"></textarea>
+
+    <div class="free-result" id="freeResult" hidden></div>
+
+    <footer id="freeFoot">
+      <span id="freeStatus">Đồng hồ bắt đầu chạy từ chữ đầu tiên bạn gõ, dừng khi bấm “Hoàn thành”.</span>
+    </footer>
+  </section>
+
+</div>
+
+<div class="modal" id="modal">
+  <div class="sheet">
+    <h2 id="modalTitle">Dán văn bản</h2>
+    <p class="muted" id="modalDesc">Dán đoạn văn tiếng Việt bạn muốn luyện gõ vào đây rồi bấm bắt đầu.</p>
+    <div class="samples" id="sampleList" style="display:none"></div>
+    <textarea id="modalText" spellcheck="false" autocomplete="off" placeholder="Dán văn bản ở đây…"></textarea>
+    <div class="row">
+      <button class="ghost" id="modalCancel">Huỷ</button>
+      <button class="primary" id="modalOk">Bắt đầu gõ</button>
+    </div>
+  </div>
+</div>
+
+<script>
+var APP = { page: "home" };
+
+/*<<CORE*/
+/* =====================================================================
+   LÕI TELEX
+   Nguyên tắc: chuỗi phím thô  ->  chữ cuối cùng.
+   Không có "khuôn phím" cố định nào cả. Ai gõ kiểu gì cũng được,
+   miễn chữ cuối cùng ra đúng từ mẫu là tính đúng.
+   ===================================================================== */
+var Telex = (function () {
+  "use strict";
+
+  var MOD = { circ: "\u0302", breve: "\u0306", horn: "\u031B" };
+  var TMARK = { s: "\u0301", f: "\u0300", r: "\u0309", x: "\u0303", j: "\u0323" };
+  var TKEY = { "\u0301": "s", "\u0300": "f", "\u0309": "r", "\u0303": "x", "\u0323": "j" };
+  var VOW = "aeiouy";
+
+  function isVowel(b) { return VOW.indexOf(b) >= 0; }
+  function isToneKey(ch) { return ch === "s" || ch === "f" || ch === "r" || ch === "x" || ch === "j"; }
+
+  /* Chữ tiếng Việt (đã có dấu) -> { letters, tone } */
+  function parse(str) {
+    var out = [], tone = "", cur = null, i, ch, cp;
+    var s = String(str).normalize("NFD").toLowerCase();
+    var arr = Array.prototype.slice.call(s);
+    for (i = 0; i < arr.length; i++) {
+      ch = arr[i];
+      cp = ch.charCodeAt(0);
+      if (cp >= 0x300 && cp <= 0x36f) {
+        if (!cur) { continue; }
+        if (ch === "\u0302") { cur.m = "circ"; }
+        else if (ch === "\u0306") { cur.m = "breve"; }
+        else if (ch === "\u031B") { cur.m = "horn"; }
+        else if (TKEY[ch]) { tone = TKEY[ch]; }
+        continue;
+      }
+      if (ch === "\u0111") { cur = { b: "d", m: "stroke" }; out.push(cur); continue; }
+      cur = { b: ch, m: "" };
+      out.push(cur);
+    }
+    return { letters: out, tone: tone };
+  }
+
+  /* Chuỗi phím thô -> { letters, tone } */
+  function build(raw) {
+    var out = [], tone = "", i, j, ch, last, prev, hasV, p, L, done, cleared;
+    raw = String(raw).toLowerCase();
+
+    for (i = 0; i < raw.length; i++) {
+      ch = raw.charAt(i);
+
+      /* ký tự ngoài a-z (bàn phím điện thoại gõ thẳng ă, ô, đ…) */
+      if (ch < "a" || ch > "z") {
+        if (!/\p{L}/u.test(ch)) { continue; }
+        p = parse(ch);
+        for (j = 0; j < p.letters.length; j++) {
+          L = { b: p.letters[j].b, m: p.letters[j].m, lit: true };
+          if (j === p.letters.length - 1 && p.tone) { L.t = p.tone; }
+          out.push(L);
+        }
+        continue;
+      }
+
+      last = out[out.length - 1];
+
+      /* z: xoá dấu (thanh trước, rồi tới dấu mũ/móc); không có gì để xoá thì là chữ z */
+      if (ch === "z") {
+        if (tone) { tone = ""; continue; }
+        cleared = false;
+        for (j = out.length - 1; j >= 0; j--) {
+          if (out[j].m) { out[j].m = ""; cleared = true; break; }
+        }
+        if (cleared) { continue; }
+        out.push({ b: "z", m: "" });
+        continue;
+      }
+
+      /* w: ă / ơ / ư / ươ — gõ ngay sau chữ, HOẶC gõ ở cuối từ */
+      if (ch === "w") {
+        if (last && last.b === "a" && !last.m) { last.m = "breve"; continue; }
+        if (last && last.b === "o" && !last.m) {
+          last.m = "horn";
+          prev = out[out.length - 2];
+          if (prev && prev.b === "u" && !prev.m && !(out[out.length - 3] && out[out.length - 3].b === "q")) { prev.m = "horn"; }
+          continue;
+        }
+        if (last && last.b === "u" && !last.m) { last.m = "horn"; continue; }
+
+        /* gõ w sau khi đã gõ hết chữ: tìm ngược trong từ */
+        done = false;
+        for (j = out.length - 1; j >= 1; j--) {
+          if (out[j].b === "o" && !out[j].m && out[j - 1].b === "u" && !out[j - 1].m &&
+              !(out[j - 2] && out[j - 2].b === "q")) {
+            out[j].m = "horn"; out[j - 1].m = "horn"; done = true; break;
+          }
+        }
+        if (done) { continue; }
+        for (j = out.length - 1; j >= 0; j--) { if (out[j].b === "o" && !out[j].m) { out[j].m = "horn"; done = true; break; } }
+        if (done) { continue; }
+        for (j = out.length - 1; j >= 0; j--) { if (out[j].b === "a" && !out[j].m) { out[j].m = "breve"; done = true; break; } }
+        if (done) { continue; }
+        for (j = out.length - 1; j >= 1; j--) { if (out[j].b === "u" && !out[j].m) { out[j].m = "horn"; done = true; break; } }
+        if (done) { continue; }
+        out.push({ b: "w", m: "" });
+        continue;
+      }
+
+      /* s f r x j: dấu thanh — đặt được ở bất kỳ đâu trong từ, miễn đã có nguyên âm */
+      if (isToneKey(ch)) {
+        hasV = false;
+        for (j = 0; j < out.length; j++) { if (isVowel(out[j].b)) { hasV = true; break; } }
+        if (hasV) { tone = (tone === ch) ? "" : ch; continue; }
+      }
+
+      /* aa ee oo: dấu mũ */
+      if ((ch === "a" || ch === "e" || ch === "o") && last && last.b === ch && !last.m) {
+        last.m = "circ";
+        continue;
+      }
+
+      /* dd: đ */
+      if (ch === "d" && last && last.b === "d" && !last.m) {
+        last.m = "stroke";
+        continue;
+      }
+
+      out.push({ b: ch, m: "" });
+    }
+    return { letters: out, tone: tone };
+  }
+
+  /* Vị trí đặt dấu thanh */
+  function toneIndex(letters) {
+    var vs = [], i;
+    for (i = 0; i < letters.length; i++) { if (isVowel(letters[i].b)) { vs.push(i); } }
+    if (!vs.length) { return -1; }
+
+    var idxs = vs;
+    /* "qu" và "gi": u/i đầu là phụ âm đệm, dấu không rơi vào đó */
+    if (vs.length > 1 && letters[0] && letters[0].b === "q" && letters[1] && letters[1].b === "u") { idxs = vs.slice(1); }
+    else if (vs.length > 1 && letters[0] && letters[0].b === "g" && letters[1] && letters[1].b === "i") { idxs = vs.slice(1); }
+    if (!idxs.length) { idxs = vs; }
+
+    var mods = [];
+    for (i = 0; i < idxs.length; i++) { if (letters[idxs[i]].m) { mods.push(idxs[i]); } }
+    if (mods.length) { return mods[mods.length - 1]; }
+
+    var lastChar = letters[letters.length - 1];
+    var endsCons = lastChar ? !isVowel(lastChar.b) : false;
+
+    if (idxs.length === 1) { return idxs[0]; }
+    if (endsCons) { return idxs[idxs.length - 1]; }
+    if (idxs.length === 2) { return idxs[0]; }
+    return idxs[1];
+  }
+
+  function compose(letters, tone) {
+    var ti = tone ? toneIndex(letters) : -1, s = "", i, c;
+    for (i = 0; i < letters.length; i++) {
+      c = letters[i];
+      if (c.b === "d" && c.m === "stroke") { s += "\u0111"; continue; }
+      s += c.b;
+      if (c.m && MOD[c.m]) { s += MOD[c.m]; }
+      if (c.t) { s += TMARK[c.t]; }
+      else if (i === ti) { s += TMARK[tone]; }
+    }
+    return s.normalize("NFC");
+  }
+
+  /* Chuỗi phím -> chữ tiếng Việt */
+  function render(raw) {
+    var r = build(raw);
+    return compose(r.letters, r.tone);
+  }
+
+  function baseKey(letters) {
+    var s = "", i;
+    for (i = 0; i < letters.length; i++) { s += letters[i].b; }
+    return s;
+  }
+
+  function letterKey(letters) {
+    var s = "", i;
+    for (i = 0; i < letters.length; i++) { s += letters[i].b + (letters[i].m || "") + "|"; }
+    return s;
+  }
+
+  /* So khớp chữ cái + dấu mũ/móc + thanh, KHÔNG phụ thuộc chỗ đặt dấu */
+  function sameLetters(a, b) {
+    return letterKey(a.letters) === letterKey(b.letters) && a.tone === b.tone;
+  }
+  function sameWord(a, b) {
+    return sameLetters(parse(a), parse(b));
+  }
+
+  /* Từ -> cách gõ "chuẩn" (dấu đi kèm chữ): hương -> huowng */
+  function toKeys(word) {
+    var p = parse(word), s = "", i, L, nx;
+    for (i = 0; i < p.letters.length; i++) {
+      L = p.letters[i];
+      if (L.b === "d" && L.m === "stroke") { s += "dd"; continue; }
+      if (L.m === "horn" && L.b === "u") {
+        nx = p.letters[i + 1];
+        if (nx && nx.b === "o" && nx.m === "horn") { s += "uow"; i++; continue; }
+        s += "uw"; continue;
+      }
+      if (L.m === "horn" && L.b === "o") { s += "ow"; continue; }
+      if (L.m === "breve") { s += L.b + "w"; continue; }
+      if (L.m === "circ") { s += L.b + L.b; continue; }
+      s += L.b;
+    }
+    if (p.tone) { s += p.tone; }
+    return s;
+  }
+
+  /* Từ -> cách gõ "để dấu sau cùng": hương -> huongw (kiểu rất nhiều người gõ) */
+  function toKeysLate(word) {
+    var p = parse(word), s = "", i, L, needW = false;
+    for (i = 0; i < p.letters.length; i++) {
+      L = p.letters[i];
+      if (L.b === "d" && L.m === "stroke") { s += "dd"; continue; }
+      if (L.m === "horn") { needW = true; s += L.b; continue; }
+      if (L.m === "breve") { needW = true; s += L.b; continue; }
+      if (L.m === "circ") { s += L.b + L.b; continue; }
+      s += L.b;
+    }
+    if (needW) { s += "w"; }
+    if (p.tone) { s += p.tone; }
+    return s;
+  }
+
+  /* Mọi cách gõ mà engine nhận ra đúng từ này (đã tự kiểm tra lại) */
+  function keysFor(word) {
+    var list = [], a = toKeys(word), b = toKeysLate(word);
+    if (a && sameWord(render(a), word)) { list.push(a); }
+    if (b && b !== a && sameWord(render(b), word)) { list.push(b); }
+    if (!list.length) { list.push(a); }
+    return list;
+  }
+
+  return {
+    build: build, compose: compose, render: render, parse: parse,
+    baseKey: baseKey, letterKey: letterKey, sameLetters: sameLetters,
+    sameWord: sameWord, toneIndex: toneIndex,
+    toKeys: toKeys, toKeysLate: toKeysLate, keysFor: keysFor
+  };
+})();
+/*>>CORE*/
+</script>
+
+<script>
+(function () {
+  "use strict";
+
+  var board = document.getElementById("board");
+  var statusEl = document.getElementById("status");
+  var modal = document.getElementById("modal");
+  var modalText = document.getElementById("modalText");
+  var modalTitle = document.getElementById("modalTitle");
+  var modalDesc = document.getElementById("modalDesc");
+  var sampleList = document.getElementById("sampleList");
+  var modalOk = document.getElementById("modalOk");
+  var modalCancel = document.getElementById("modalCancel");
+  var khintEl = document.getElementById("khint");
+  var chkSound = document.getElementById("chkSound");
+  var chkStrict = document.getElementById("chkStrict");
+  var selChunk = document.getElementById("selChunk");
+  var sWpm = document.getElementById("sWpm");
+  var sAcc = document.getElementById("sAcc");
+  var sErr = document.getElementById("sErr");
+  var sProg = document.getElementById("sProg");
+  var sSeg = document.getElementById("sSeg");
+
+  var LS_TEXT = "goVN.text";
+  var LS_OPTS = "goVN.opts3";
+
+  var SAMPLES = [
+    {
+      name: "Truyện Kiều",
+      desc: "Nhiều dấu mũ, dấu móc — thử thách Telex",
+      text: "Trăm năm trong cõi người ta, chữ tài chữ mệnh khéo là ghét nhau. Trải qua một cuộc bể dâu, những điều trông thấy mà đau đớn lòng. Lạ gì bỉ sắc tư phong, trời xanh quen thói má hồng đánh ghen."
+    },
+    {
+      name: "Hà Nội mùa thu",
+      desc: "Câu dài, nhịp chậm, dễ luyện tốc độ",
+      text: "Hà Nội mùa thu, cây cơm nguội vàng, cây bàng lá đỏ, nằm kề bên nhau, phố cũ chẳng đổi thay. Một chiều thu Hà Nội, gió heo may về, ngõ nhỏ vẫn như xưa, tiếng rao đêm nhẹ nhàng."
+    },
+    {
+      name: "Quê hương",
+      desc: "Nhiều từ ngắn, tốc độ nhanh",
+      text: "Quê hương là chùm khế ngọt, cho con trèo hái mỗi ngày. Quê hương là đường đi học, con về rợp bướm vàng bay. Quê hương là con diều biếc, tuổi thơ con thả trên đồng."
+    },
+    {
+      name: "Đoạn khó — dấu nặng & ngã",
+      desc: "Phân biệt hỏi/ngã, dấu đặt sai chỗ là lỗi ngay",
+      text: "Nghĩ ngợi một hồi, bà lão khẽ lắc đầu rồi bảo: của cải để làm gì, giữ được cái tâm mới là quý. Ngoảnh lại, những kỷ niệm cũ hiện về rõ rệt, từng mảnh vụn của một thời đã mất."
+    }
+  ];
+
+  var state = null;
+  var els = [];
+  var flashTimer = null;
+
+  function esc(s) {
+    return String(s).replace(/[&<>"]/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
+    });
+  }
+
+  /* ---------- tuỳ chọn ---------- */
+
+  function loadOpts() {
+    try {
+      var o = JSON.parse(localStorage.getItem(LS_OPTS) || "{}");
+      if (o.sound === false) { chkSound.checked = false; }
+      if (o.strict === true) { chkStrict.checked = true; }
+      if (o.chunk) { selChunk.value = String(o.chunk); }
+    } catch (e) {}
+  }
+  function saveOpts() {
+    try {
+      localStorage.setItem(LS_OPTS, JSON.stringify({
+        sound: chkSound.checked, strict: chkStrict.checked, chunk: selChunk.value
+      }));
+    } catch (e) {}
+  }
+
+  function beep(kind) {
+    if (!chkSound.checked) { return; }
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) { return; }
+      if (!beep.ctx) { beep.ctx = new AC(); }
+      var ctx = beep.ctx;
+      if (ctx.state === "suspended") { ctx.resume(); }
+      var o = ctx.createOscillator();
+      var g = ctx.createGain();
+      o.type = kind === "err" ? "square" : "sine";
+      o.frequency.value = kind === "err" ? 150 : 720;
+      g.gain.value = 0.0001;
+      o.connect(g); g.connect(ctx.destination);
+      var t = ctx.currentTime;
+      g.gain.exponentialRampToValueAtTime(kind === "err" ? 0.05 : 0.03, t + 0.008);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.09);
+      o.start(t); o.stop(t + 0.1);
+    } catch (e) {}
+  }
+
+  /* ---------- chia đoạn ---------- */
+
+  function chunkPer() {
+    var v = parseInt(selChunk.value, 10);
+    return (isNaN(v) || v < 1) ? 12 : v;
+  }
+
+  /* Cắt bài thành từng đoạn: hết câu (. ! ? ; :) hoặc xuống dòng hoặc đủ số từ */
+  function buildChunks(tokens, per) {
+    var chunks = [], start = -1, wc = 0, i, t, sep, sTxt, sentEnd;
+
+    for (i = 0; i < tokens.length; i++) {
+      t = tokens[i];
+      if (t.type !== "word") { continue; }
+      if (start < 0) { start = i; }
+      wc++;
+
+      sep = tokens[i + 1];
+      sTxt = sep ? sep.text : "";
+      sentEnd = /[.!?;:]/.test(sTxt) || sTxt.indexOf("\n") >= 0;
+
+      if (wc >= per || sentEnd || !sep) {
+        chunks.push({ start: start, end: i + 1 });
+        start = -1; wc = 0;
+      }
+    }
+    if (start >= 0) { chunks.push({ start: start, end: tokens.length }); }
+    if (!chunks.length) { chunks.push({ start: 0, end: tokens.length }); }
+    return chunks;
+  }
+
+  /* ---------- trạng thái ---------- */
+
+  function initState(text) {
+    text = String(text || "").replace(/\r\n?/g, "\n");
+    if (!text.trim()) { text = SAMPLES[0].text; }
+
+    var tokens = [], m;
+    var re = /(\p{L}+)|([^\p{L}]+)/gu;
+    while ((m = re.exec(text)) !== null) {
+      tokens.push({ type: m[1] ? "word" : "sep", text: m[0] });
+    }
+
+    var words = 0, chars = 0, i;
+    for (i = 0; i < tokens.length; i++) {
+      if (tokens[i].type === "word") { words++; chars += tokens[i].text.length; }
+    }
+
+    state = {
+      tokens: tokens,
+      chunks: buildChunks(tokens, chunkPer()),
+      chunk: 0,
+      viewStart: 0,
+      wi: 0,
+      buf: "",
+      started: 0,
+      finished: false,
+      wordTotal: words,
+      wordDone: 0,
+      wordBad: 0,
+      charsDone: 0,
+      charsTotal: chars,
+      charsRight: 0,
+      wrong: [],
+      results: {}
+    };
+
+    try { localStorage.setItem(LS_TEXT, text); } catch (e) {}
+
+    skipSeps();
+    advanceChunk();
+    renderView();
+    updateStats();
+    setStatus("Bấm vào khung văn bản rồi gõ.");
+  }
+
+  function curToken() { return state.tokens[state.wi] || null; }
+  function curWord() {
+    var t = curToken();
+    return t && t.type === "word" ? t.text : "";
+  }
+  function skipSeps() {
+    while (state.wi < state.tokens.length && state.tokens[state.wi].type === "sep") { state.wi++; }
+  }
+  function advanceChunk() {
+    var c = state.chunk;
+    while (c < state.chunks.length - 1 && state.wi >= state.chunks[c].end) { c++; }
+    while (c > 0 && state.wi < state.chunks[c].start) { c--; }
+    state.chunk = c;
+    state.viewStart = state.chunks[c].start;
+  }
+
+  /* ---------- vẽ đoạn hiện tại ---------- */
+
+  function renderView() {
+    var ch = state.chunks[state.chunk];
+    var i, t, s;
+
+    board.innerHTML = "";
+    els = [];
+    state.viewStart = ch.start;
+
+    for (i = ch.start; i < ch.end; i++) {
+      t = state.tokens[i];
+      s = document.createElement("span");
+      if (t.type === "word") {
+        s.className = "w";
+        s.textContent = t.text;
+        s.setAttribute("data-w", t.text);
+      } else {
+        s.className = "sp";
+        s.textContent = t.text;
+      }
+      board.appendChild(s);
+      els.push(s);
+    }
+    board.scrollTop = 0;
+    markCurrent();
+    paintCurrent();
+  }
+
+  function markCurrent() {
+    for (var k = 0; k < els.length; k++) {
+      var gi = state.viewStart + k;
+      els[k].classList.toggle("cur", gi === state.wi && state.tokens[gi].type === "word");
+    }
+  }
+
+  function fadeIn() {
+    board.classList.remove("fade");
+    void board.offsetWidth;
+    board.classList.add("fade");
+  }
+
+  /* Giữ chữ hoa giống chữ mẫu (Trăm -> Trăm, không phải tr ăm) */
+  function matchCase(typed, target) {
+    if (!typed || !target) { return typed; }
+    var a = Array.prototype.slice.call(typed);
+    var b = Array.prototype.slice.call(target);
+    if (b[0] && b[0] === b[0].toUpperCase() && b[0] !== b[0].toLowerCase() && a[0]) {
+      a[0] = a[0].toUpperCase();
+    }
+    return a.join("");
+  }
+
+  /* So từng ký tự đã gõ với từ mẫu (dùng LCS để lệch vị trí vẫn tô đúng chỗ) */
+  function alignMask(A, B) {
+    var n = A.length, m = B.length, i, j, dp = [], row, mask = [];
+
+    for (i = 0; i <= n; i++) {
+      row = [];
+      for (j = 0; j <= m; j++) { row.push(0); }
+      dp.push(row);
+    }
+    for (i = n - 1; i >= 0; i--) {
+      for (j = m - 1; j >= 0; j--) {
+        dp[i][j] = (A[i].toLowerCase() === B[j].toLowerCase())
+          ? dp[i + 1][j + 1] + 1
+          : Math.max(dp[i + 1][j], dp[i][j + 1]);
+      }
+    }
+    for (i = 0; i < n; i++) { mask.push(false); }
+    i = 0; j = 0;
+    while (i < n && j < m) {
+      if (A[i].toLowerCase() === B[j].toLowerCase()) { mask[i] = true; i++; j++; }
+      else if (dp[i + 1][j] >= dp[i][j + 1]) { i++; }
+      else { j++; }
+    }
+    return mask;
+  }
+
+  function countRight(typed, target) {
+    var A = Array.prototype.slice.call(typed), B = Array.prototype.slice.call(target);
+    var mask = alignMask(A, B), n = 0, i;
+    for (i = 0; i < A.length; i++) { if (mask[i]) { n++; } }
+    return n;
+  }
+
+  function keyLine(target) {
+    if (!target) { return ""; }
+    var ks = Telex.keysFor(target);
+    if (!ks.length) { return ""; }
+    var shown = ks.slice(0, 2).join("  /  ");
+    if (shown.toLowerCase() === target.toLowerCase()) { return ""; }
+    return "gõ: " + shown;
+  }
+
+  function updateKeyHint(target) {
+    if (!khintEl) { return; }
+    var line = keyLine(target);
+    khintEl.textContent = line;
+  }
+
+  function paintCurrent() {
+    var t = curToken();
+    if (!t || t.type !== "word") { return; }
+    var el = els[state.wi - state.viewStart];
+    if (!el) { return; }
+
+    var target = t.text;
+    var typed = matchCase(Telex.render(state.buf), target);
+    var A = Array.prototype.slice.call(typed);
+    var B = Array.prototype.slice.call(target);
+    var i, h = "";
+
+    if (chkStrict.checked) {
+      for (i = 0; i < A.length; i++) { h += '<span class="c-ty">' + esc(A[i]) + "</span>"; }
+      if (!A.length) { h = '<span class="rest">·····</span>'; }
+    } else {
+      for (i = 0; i < A.length; i++) { h += '<span class="c-ty">' + esc(A[i]) + "</span>"; }
+      h += '<span class="caret"></span>';
+      for (i = A.length; i < B.length; i++) { h += '<span class="rest">' + esc(B[i]) + "</span>"; }
+    }
+
+    el.innerHTML = h;
+    updateKeyHint(target);
+    el.classList.remove("badword", "done", "skip");
+
+    try { el.scrollIntoView({ block: "nearest", inline: "nearest" }); } catch (e) {}
+  }
+
+  function setStatus(html) { statusEl.innerHTML = html; }
+
+  function updateStats() {
+    var acc = state.charsDone ? Math.round((state.charsRight / state.charsDone) * 100) : 100;
+    var mins = state.started ? (Date.now() - state.started) / 60000 : 0;
+    var wpm = mins > 0.02 ? Math.round((state.charsDone / 5) / mins) : 0;
+    var prog = state.charsTotal ? Math.round((state.charsDone / state.charsTotal) * 100) : 0;
+
+    sWpm.textContent = wpm;
+    sAcc.textContent = acc + "%";
+    sErr.textContent = state.wordBad;
+    sProg.textContent = prog + "%";
+    sSeg.textContent = (state.chunk + 1) + "/" + state.chunks.length;
+  }
+
+  /* ---------- chấm từ ---------- */
+
+  function commitWord(skip) {
+    var i = state.wi, t = curToken();
+    if (!t || t.type !== "word") { return; }
+
+    var target = t.text;
+    var typed = Telex.render(state.buf);
+    var el = els[i - state.viewStart];
+    var res, msg;
+
+    if (skip) {
+      res = "skip";
+    } else {
+      res = Telex.sameWord(typed, target) ? "ok" : "bad";
+    }
+
+    if (res === "skip") {
+      if (el) {
+        el.classList.remove("cur");
+        el.classList.add("skip");
+        el.innerHTML = esc(target);
+      }
+    } else if (res === "ok") {
+      if (el) {
+        el.classList.remove("cur");
+        el.classList.add("done", "flash");
+        el.innerHTML = esc(matchCase(typed, target));
+        setTimeout(function () { el.classList.remove("flash"); }, 220);
+      }
+      state.charsRight += target.length;
+      beep("ok");
+    } else {
+      if (el) {
+        el.classList.remove("cur");
+        el.classList.add("badword", "shake");
+        var A = Array.prototype.slice.call(matchCase(typed, target));
+        var B = Array.prototype.slice.call(target);
+        var mask = alignMask(A, B), h = "", k;
+        for (k = 0; k < A.length; k++) {
+          h += '<span class="' + (mask[k] ? "c-ok" : "c-bad") + '">' + esc(A[k]) + "</span>";
+        }
+        el.innerHTML = h || '<span class="c-bad">∅</span>';
+        el.title = "Bạn gõ: " + typed + " — đúng là: " + target + " (gõ: " + Telex.keysFor(target)[0] + ")";
+        setTimeout(function () { el.classList.remove("shake"); }, 240);
+
+      }
+      state.wordBad++;
+      state.wrong.push({ got: typed, fix: target, keys: Telex.keysFor(target)[0] });
+      state.charsRight += countRight(typed, target);
+      beep("err");
+      setStatus('<span class="no">✗ bạn gõ "' + esc(typed) + '" — đúng là "' + esc(target) + '"</span>' +
+                ' · gõ: <span class="k">' + esc(Telex.keysFor(target)[0]) + "</span>");
+    }
+
+    state.wordDone++;
+    state.charsDone += target.length;
+    state.results[i] = { res: res, typed: typed };
+    state.buf = "";
+
+    if (res === "ok" && state.wordDone % 6 === 0) {
+      setStatus('<span class="yes">✓ ' + state.wordDone + "/" + state.wordTotal + " từ</span>");
+    }
+
+    state.wi++;
+    skipSeps();
+
+    if (state.wi >= state.tokens.length) { updateStats(); finish(); return; }
+
+    var cur = state.chunks[state.chunk];
+    if (state.wi >= cur.end || state.wi < cur.start) {
+      advanceChunk();
+      renderView();
+      fadeIn();
+    } else {
+      markCurrent();
+      paintCurrent();
+    }
+    updateStats();
+  }
+
+  /* ---------- gõ ---------- */
+
+  function typeChar(ch) {
+    if (state.finished) { return; }
+    if (!curWord()) { return; }
+    if (!state.started) { state.started = Date.now(); }
+
+    state.buf += ch;
+
+    var typed = Telex.render(state.buf);
+    if (Telex.sameWord(typed, curWord())) { commitWord(false); return; }
+
+    paintCurrent();
+    clearTimeout(flashTimer);
+  }
+
+  function finish() {
+    state.finished = true;
+    var mins = state.started ? (Date.now() - state.started) / 60000 : 0;
+    var wpm = mins > 0.02 ? Math.round((state.charsDone / 5) / mins) : 0;
+    var acc = state.charsDone ? Math.round((state.charsRight / state.charsDone) * 100) : 100;
+    var okWords = 0, j;
+
+    for (j = 0; j < state.tokens.length; j++) {
+      if (state.results[j] && state.results[j].res === "ok") { okWords++; }
+    }
+
+    var list = "";
+    if (state.wrong.length) {
+      list = '<div class="wronglist"><div class="t">Những từ gõ sai (' + state.wrong.length + ")</div>";
+      for (j = 0; j < state.wrong.length; j++) {
+        var w = state.wrong[j];
+        list += '<div class="row2"><span class="got">' + esc(w.got || "(bỏ trống)") + "</span>" +
+                '<span class="fix">' + esc(w.fix) + "</span>" +
+                '<span class="key">gõ: ' + esc(w.keys) + "</span></div>";
+      }
+      list += "</div>";
+    } else {
+      list = '<p style="color:#3ddc97">Không sai từ nào. Quá đỉnh 🔥</p>';
+    }
+
+    board.innerHTML =
+      '<div class="result">' +
+        "<h2>Xong rồi! 🎉</h2>" +
+        '<p><span class="big">' + wpm + "</span> WPM &nbsp;·&nbsp; chính xác <b>" + acc + "%</b> &nbsp;·&nbsp; đúng <b>" +
+          okWords + "/" + state.wordTotal + "</b> từ</p>" +
+        list +
+        '<div class="row" style="justify-content:center"><button id="btnReview">Xem lại bài (từ sai tô đỏ)</button></div>' +
+        '<p style="color:#5f7284;font-size:.84rem">Bấm “Làm lại” để gõ lại, hoặc “Dán văn bản” để luyện đoạn khác.</p>' +
+      "</div>";
+
+    setStatus("Hoàn thành <b>" + state.charsDone + "</b> ký tự, <b>" + okWords + "/" + state.wordTotal + "</b> từ đúng.");
+
+    var rv = document.getElementById("btnReview");
+    if (rv) { rv.onclick = renderReview; }
+    updateStats();
+  }
+
+  /* Xem lại cả bài: từ sai tô đỏ, giữ đúng vị trí trong đoạn */
+  function renderReview() {
+    board.innerHTML = "";
+    els = [];
+    state.viewStart = 0;
+    var bad = 0, i, t, s, r;
+
+    for (i = 0; i < state.tokens.length; i++) {
+      t = state.tokens[i];
+      s = document.createElement("span");
+      if (t.type !== "word") {
+        s.className = "sp";
+        s.textContent = t.text;
+      } else {
+        r = state.results[i];
+        s.className = "w";
+        s.setAttribute("data-w", t.text);
+        if (!r) {
+          s.textContent = t.text;
+          s.classList.add("skip");
+        } else if (r.res === "ok") {
+          s.classList.add("done");
+          s.textContent = matchCase(r.typed || t.text, t.text);
+        } else if (r.res === "skip") {
+          s.classList.add("skip");
+          s.textContent = t.text;
+        } else {
+          s.classList.add("badword");
+          var A = Array.prototype.slice.call(matchCase(r.typed, t.text));
+          var mask = alignMask(A, Array.prototype.slice.call(t.text)), h = "";
+          for (var k = 0; k < A.length; k++) {
+            h += '<span class="' + (mask[k] ? "c-ok" : "c-bad") + '">' + esc(A[k]) + "</span>";
+          }
+          s.innerHTML = h;
+          s.title = "Bạn gõ: " + r.typed + " — đúng là: " + t.text + " (gõ: " + Telex.keysFor(t.text)[0] + ")";
+          bad++;
+        }
+      }
+      board.appendChild(s);
+      els.push(s);
+    }
+    setStatus("Đang xem lại: <b>" + bad + "</b> từ tô đỏ là từ gõ sai. Bấm <b>Làm lại</b> để gõ lại.");
+  }
+
+  /* ---------- bàn phím ---------- */
+
+  function doBackspace() {
+    if (!state || state.finished) { return; }
+    state.buf = state.buf.slice(0, -1);
+    paintCurrent();
+  }
+  function doEscape() {
+    if (!state || state.finished) { return; }
+    state.buf = "";
+    paintCurrent();
+    setStatus("Đã xoá từ đang gõ. Không tính là lỗi.");
+  }
+  function doSkip() {
+    if (!state || state.finished) { return; }
+    commitWord(true);
+  }
+  function doSpace() {
+    if (!state || state.finished) { return; }
+    if (state.buf !== "") { commitWord(false); }
+  }
+
+  document.addEventListener("keydown", function (e) {
+    if (APP.page !== "luyen") { return; }
+    var ae = document.activeElement;
+    if (ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)) { return; }
+    if (modal.classList.contains("open")) { return; }
+    if (e.ctrlKey || e.metaKey || e.altKey) { return; }
+
+    if (e.key === "Backspace") { e.preventDefault(); doBackspace(); return; }
+    if (e.key === "Escape") { e.preventDefault(); doEscape(); return; }
+    if (e.key === "Tab") { e.preventDefault(); doSkip(); return; }
+    if (e.key === " " || e.key === "Enter") { e.preventDefault(); doSpace(); return; }
+    if (e.key.length !== 1) { return; }
+    if (!/\p{L}/u.test(e.key)) { return; }
+
+    e.preventDefault();
+    typeChar(e.key.toLowerCase());
+  });
+
+  /* Điện thoại: gõ qua ô input ẩn */
+  var kbd = document.getElementById("kbd");
+  var sawBefore = false;
+
+  function feedText(str) {
+    for (var i = 0; i < str.length; i++) {
+      var c = str.charAt(i);
+      if (c === " ") { doSpace(); }
+      else if (/\p{L}/u.test(c)) { typeChar(c.toLowerCase()); }
+    }
+  }
+  function mobileInput(e) {
+    if (!e) { return; }
+    var t = e.inputType || "";
+    if (t.indexOf("delete") === 0) { doBackspace(); kbd.value = ""; return; }
+    if (t === "insertLineBreak" || t === "insertParagraph") { doSpace(); kbd.value = ""; return; }
+    if (t.indexOf("insert") === 0 && e.data) { feedText(e.data); }
+    kbd.value = "";
+  }
+
+  kbd.addEventListener("beforeinput", function (e) {
+    sawBefore = true;
+    e.preventDefault();
+    mobileInput(e);
+  });
+  kbd.addEventListener("input", function (e) {
+    if (sawBefore) { kbd.value = ""; return; }
+    mobileInput(e);
+    kbd.value = "";
+  });
+  kbd.addEventListener("keydown", function (e) {
+    if (e.key === "Backspace") { e.preventDefault(); doBackspace(); }
+  });
+
+  board.addEventListener("pointerdown", function (e) {
+    if (e.pointerType === "touch") {
+      try { kbd.focus({ preventScroll: true }); } catch (err) { kbd.focus(); }
+    }
+  });
+
+  board.addEventListener("click", function () {
+    if (window.matchMedia("(pointer: coarse)").matches) { kbd.focus(); } else { board.focus(); }
+  });
+  window.addEventListener("focus", function () {
+    if (APP.page !== "luyen") { return; }
+    if (!modal.classList.contains("open") && state && !state.finished) { board.focus(); }
+  });
+
+  setInterval(function () {
+    if (APP.page === "luyen" && state && !state.finished) { updateStats(); }
+  }, 700);
+
+  /* ---------- modal ---------- */
+
+  function openModal(mode) {
+    modal.classList.add("open");
+    if (mode === "sample") {
+      modalTitle.textContent = "Chọn bài mẫu";
+      modalDesc.textContent = "Chọn một đoạn có sẵn, hoặc dán văn bản của bạn xuống dưới.";
+      sampleList.style.display = "grid";
+      sampleList.innerHTML = "";
+      SAMPLES.forEach(function (s) {
+        var b = document.createElement("button");
+        b.className = "sample";
+        b.innerHTML = "<b>" + esc(s.name) + "</b><span>" + esc(s.desc) + "</span>";
+        b.onclick = function () { modalText.value = s.text; modalOk.click(); };
+        sampleList.appendChild(b);
+      });
+      modalText.value = "";
+      modalText.placeholder = "Hoặc dán văn bản của bạn ở đây…";
+    } else {
+      modalTitle.textContent = "Dán văn bản";
+      modalDesc.textContent = "Dán đoạn văn tiếng Việt bạn muốn luyện gõ vào đây rồi bấm bắt đầu.";
+      sampleList.style.display = "none";
+      modalText.value = "";
+      modalText.placeholder = "Dán văn bản ở đây…";
+    }
+    setTimeout(function () { modalText.focus(); }, 30);
+  }
+  function closeModal() {
+    modal.classList.remove("open");
+    if (window.matchMedia("(pointer: coarse)").matches) { kbd.focus(); } else { board.focus(); }
+  }
+
+  document.getElementById("btnSample").onclick = function () { openModal("sample"); };
+  document.getElementById("btnPaste").onclick = function () { openModal("paste"); };
+  document.getElementById("btnRestart").onclick = function () {
+    var txt = "";
+    try { txt = localStorage.getItem(LS_TEXT) || ""; } catch (e) {}
+    initState(txt || SAMPLES[0].text);
+    board.focus();
+  };
+  modalCancel.onclick = closeModal;
+  modalOk.onclick = function () {
+    var v = modalText.value.trim();
+    if (!v) { modalText.focus(); return; }
+    closeModal();
+    initState(v);
+    board.focus();
+  };
+  modal.addEventListener("click", function (e) { if (e.target === modal) { closeModal(); } });
+
+  chkSound.onchange = saveOpts;
+  chkStrict.onchange = function () { saveOpts(); paintCurrent(); };
+  selChunk.onchange = function () {
+    saveOpts();
+    if (!state || state.finished) { return; }
+    state.chunks = buildChunks(state.tokens, chunkPer());
+    advanceChunk();
+    renderView();
+    fadeIn();
+    updateStats();
+  };
+
+  /* ---------- chạy ---------- */
+
+  loadOpts();
+  var saved = "";
+  try { saved = localStorage.getItem(LS_TEXT) || ""; } catch (e) {}
+  initState(saved || SAMPLES[0].text);
+
+  window.Practice = {
+    focus: function () { board.focus(); }
+  };
+})();
+</script>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ================= ĐIỀU HƯỚNG ================= */
+  var PAGES = ["home", "luyen", "tudo"];
+  var links = document.querySelectorAll(".navlinks a");
+
+  function go(page) {
+    if (PAGES.indexOf(page) < 0) { page = "home"; }
+    var changed = APP.page !== page;
+    APP.page = page;
+
+    PAGES.forEach(function (p) {
+      var el = document.getElementById("page-" + p);
+      if (el) { el.hidden = (p !== page); }
+    });
+    for (var i = 0; i < links.length; i++) {
+      links[i].classList.toggle("on", links[i].getAttribute("data-page") === page);
+    }
+    if (!changed) { return; }
+    window.scrollTo(0, 0);
+    if (page === "luyen" && window.Practice) {
+      setTimeout(function () { window.Practice.focus(); }, 40);
+    }
+    if (page === "tudo") {
+      setTimeout(function () {
+        if (!FREE.finished) { freeText.focus(); }
+      }, 40);
+    }
+  }
+
+  window.addEventListener("hashchange", function () {
+    go((location.hash || "").replace("#", ""));
+  });
+
+  /* ================= GÕ TỰ DO ================= */
+  var freeText = document.getElementById("freeText");
+  var freeResult = document.getElementById("freeResult");
+  var freeStatus = document.getElementById("freeStatus");
+  var fWords = document.getElementById("fWords");
+  var fChars = document.getElementById("fChars");
+  var fTime = document.getElementById("fTime");
+  var fWpm = document.getElementById("fWpm");
+  var pillFree = document.getElementById("pillFree");
+  var pillLimit = document.getElementById("pillLimit");
+  var limWrap = document.getElementById("limWrap");
+  var limBar = document.getElementById("limBar");
+  var limTxt = document.getElementById("limTxt");
+  var btnFinish = document.getElementById("btnFreeFinish");
+  var btnReset = document.getElementById("btnFreeReset");
+
+  var LIMIT = 600;
+  var LS_FREE = "goVN.free.v1";
+
+  var FREE = {
+    mode: "free",        /* free | limit */
+    startedAt: 0,        /* ms khi gõ chữ đầu tiên */
+    elapsed: 0,          /* ms đã đóng băng sau khi bấm Hoàn thành */
+    finished: false,
+    timer: null,
+    lastValid: ""
+  };
+
+  /* Đếm "chữ": một chữ có thể gồm nhiều chữ cái.
+     Không tính dấu cách, dấu phẩy, dấu chấm, dấu hai chấm… */
+  function countWords(txt) {
+    var m = String(txt).match(/[\p{L}\p{N}]+/gu);
+    return m ? m.length : 0;
+  }
+  /* ký tự chữ/số — không tính dấu cách, phẩy, chấm, hai chấm… */
+  function countChars(txt) {
+    var m = String(txt).match(/[\p{L}\p{N}]/gu);
+    return m ? m.length : 0;
+  }
+  /* chèn chữ vào đúng chỗ con trỏ (giữ được undo, hợp mọi trình duyệt) */
+  function insertAtCursor(str) {
+    if (!str) { return; }
+    var ok = false;
+    try { ok = document.execCommand("insertText", false, str); } catch (e) { ok = false; }
+    if (!ok) {
+      var ta = freeText, s = ta.selectionStart, e2 = ta.selectionEnd;
+      ta.value = ta.value.slice(0, s) + str + ta.value.slice(e2);
+      try { ta.setSelectionRange(s + str.length, s + str.length); } catch (err) {}
+      ta.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+  }
+  /* Cắt bớt văn bản cho đúng `limit` chữ (dùng khi dán quá dài) */
+  function cutToWords(txt, limit) {
+    var re = /[\p{L}\p{N}]+/gu, m, n = 0, end = 0;
+    while ((m = re.exec(txt)) !== null) {
+      n++;
+      if (n === limit) { end = m.index + m[0].length; break; }
+    }
+    return end ? txt.slice(0, end) : "";
+  }
+  function fmtTime(ms) {
+    if (ms < 0) { ms = 0; }
+    var s = Math.floor(ms / 1000);
+    var h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), ss = s % 60;
+    function p(n) { return n < 10 ? "0" + n : "" + n; }
+    return h > 0 ? (h + ":" + p(m) + ":" + p(ss)) : (p(m) + ":" + p(ss));
+  }
+  function elapsedMs() {
+    if (FREE.finished) { return FREE.elapsed; }
+    return FREE.startedAt ? (Date.now() - FREE.startedAt) : 0;
+  }
+
+  function freeStats() {
+    var v = freeText.value;
+    var w = countWords(v), c = countChars(v), ms = elapsedMs();
+    fWords.textContent = (FREE.mode === "limit") ? (w + "/" + LIMIT) : String(w);
+    fChars.textContent = c;
+    fTime.textContent = fmtTime(ms);
+    fWpm.textContent = (ms > 700 && w > 0) ? String(Math.round(w / (ms / 60000))) : "0";
+
+    if (FREE.mode === "limit") {
+      var pct = Math.min(100, Math.round((w / LIMIT) * 100));
+      limBar.firstElementChild.style.width = pct + "%";
+      limTxt.textContent = w + " / " + LIMIT + " chữ";
+      if (w >= LIMIT && !FREE.finished) { flashLimit(); }
+      else { limBar.classList.remove("full"); clearLimitFlash(); }
+    } else {
+      limBar.firstElementChild.style.width = "0%";
+      limBar.classList.remove("full");
+      freeText.classList.remove("locked");
+    }
+  }
+
+  function startFreeTimer() {
+    if (FREE.startedAt || FREE.finished) { return; }
+    FREE.startedAt = Date.now();
+    FREE.timer = setInterval(function () {
+      if (APP.page === "tudo") { freeStats(); }
+    }, 250);
+  }
+  function stopFreeTimer() {
+    if (FREE.timer) { clearInterval(FREE.timer); FREE.timer = null; }
+  }
+
+  function setMode(mode) {
+    if (mode !== "limit") { mode = "free"; }
+    FREE.mode = mode;
+    pillFree.classList.toggle("on", mode === "free");
+    pillLimit.classList.toggle("on", mode === "limit");
+    limWrap.hidden = (mode !== "limit");
+
+    if (mode === "limit") {
+      var w = countWords(freeText.value);
+      if (w > LIMIT) {
+        var cut = cutToWords(freeText.value, LIMIT);
+        freeText.value = cut;
+        FREE.lastValid = cut;
+        freeStatus.textContent = "Đã rút bớt còn đúng " + LIMIT + " chữ cho vừa giới hạn.";
+      } else {
+        freeStatus.textContent = "Giới hạn " + LIMIT + " chữ: đủ " + LIMIT + " chữ sẽ khoá, chỉ xoá bớt được.";
+      }
+    } else {
+      freeStatus.textContent = "Không giới hạn số chữ. Bấm “Hoàn thành” khi viết xong để xem số chữ và thời gian.";
+    }
+    saveFree();
+    freeStats();
+  }
+
+  function saveFree() {
+    try {
+      localStorage.setItem(LS_FREE, JSON.stringify({ text: freeText.value, mode: FREE.mode }));
+    } catch (e) {}
+  }
+
+  function flashLimit() {
+    FREE.wasLocked = true;
+    freeStatus.textContent = "Đã đủ " + LIMIT + " chữ — chỉ có thể xoá bớt hoặc sửa lại.";
+    limBar.classList.add("full");
+    freeText.classList.add("locked");
+  }
+  function clearLimitFlash() {
+    if (!FREE.wasLocked) { return; }
+    FREE.wasLocked = false;
+    if (FREE.mode === "limit" && !FREE.finished) {
+      freeStatus.textContent = "Giới hạn " + LIMIT + " chữ: đủ " + LIMIT + " chữ sẽ khoá lại, chỉ xoá bớt được.";
+    }
+    freeText.classList.remove("locked");
+  }
+
+  freeText.addEventListener("input", function () {
+    if (FREE.finished) {
+      /* đã hoàn thành thì khoá lại, không cho sửa thêm */
+      freeText.value = FREE.lastValid;
+      return;
+    }
+
+    var v = freeText.value;
+    var wNow = countWords(v);
+
+    if (FREE.mode === "limit" && wNow > LIMIT) {
+      var cut = cutToWords(v, LIMIT);
+      freeText.value = cut;
+      try { freeText.setSelectionRange(cut.length, cut.length); } catch (e) {}
+      v = cut;
+      wNow = countWords(v);
+      flashLimit();
+    } else if (FREE.mode === "limit" && wNow >= LIMIT) {
+      flashLimit();
+    }
+
+    /* vừa chạm mốc: mở 2,5 giây cho gõ nốt chữ đang dở */
+    if (FREE.mode === "limit" && wNow >= LIMIT && (FREE.lastCount || 0) < LIMIT) {
+      FREE.graceUntil = Date.now() + 2500;
+    }
+    FREE.lastCount = wNow;
+
+    if (!FREE.startedAt && /[\p{L}\p{N}]/u.test(v)) { startFreeTimer(); }
+
+    FREE.lastValid = v;
+    freeStats();
+    saveFree();
+  });
+
+  /* Bắt đầu tính giờ ngay từ ký tự đầu tiên + chặn gõ thêm khi đã đủ 600 chữ.
+     Chặn ở beforeinput để phím không bị "dính" vào chữ cuối. */
+  freeText.addEventListener("beforeinput", function (e) {
+    if (FREE.finished) { e.preventDefault(); return; }
+    if (!FREE.startedAt) { startFreeTimer(); }
+    if (FREE.mode !== "limit") { return; }
+
+    var t = e.inputType || "";
+    if (t !== "insertText" && t !== "insertCompositionText" && t !== "insertReplacementText") { return; }
+
+    var ta = freeText;
+    var data = e.data || "";
+    var cur = countWords(ta.value);
+    var noSel = ta.selectionStart === ta.selectionEnd;
+
+    /* Đủ 600 chữ: khoá hẳn việc thêm chữ.
+       Ngoại lệ duy nhất: ~2,5 giây ngay sau khi chạm mốc, cho gõ nốt chữ đang dở. */
+    if (cur >= LIMIT && noSel) {
+      var atTextEnd = ta.selectionStart === ta.value.length;
+      var appending = atTextEnd && !/^\s+$/.test(data) && data !== "" &&
+                      !/\s$/.test(ta.value) && Date.now() < (FREE.graceUntil || 0);
+      if (!appending) { e.preventDefault(); flashLimit(); return; }
+    }
+
+    var next = ta.value.slice(0, ta.selectionStart) + data + ta.value.slice(ta.selectionEnd);
+    if (countWords(next) > LIMIT) {
+      e.preventDefault();
+      flashLimit();
+    }
+  });
+
+  freeText.addEventListener("paste", function (e) {
+    if (FREE.finished) { e.preventDefault(); return; }
+    if (!FREE.startedAt) { startFreeTimer(); }
+    if (FREE.mode !== "limit") { return; }
+
+    var cd = e.clipboardData || window.clipboardData;
+    var txt = cd ? cd.getData("text") : "";
+    if (!txt) { return; }
+
+    var ta = freeText;
+    var before = ta.value.slice(0, ta.selectionStart);
+    var after = ta.value.slice(ta.selectionEnd);
+    if (countWords(before) + countWords(txt) + countWords(after) <= LIMIT) { return; }
+
+    e.preventDefault();
+    var room = LIMIT - countWords(before) - countWords(after);
+    if (room <= 0) { flashLimit(); return; }
+    insertAtCursor(cutToWords(txt, room) + " ");
+    flashLimit();
+  });
+
+  function resetFree() {
+    stopFreeTimer();
+    FREE.finished = false;
+    FREE.startedAt = 0;
+    FREE.elapsed = 0;
+    FREE.lastValid = "";
+    FREE.graceUntil = 0;
+    FREE.lastCount = 0;
+    freeText.value = "";
+    freeText.readOnly = false;
+    freeText.classList.remove("locked");
+    freeResult.hidden = true;
+    freeResult.innerHTML = "";
+    btnFinish.disabled = false;
+    setMode(FREE.mode);
+    freeStats();
+    saveFree();
+  }
+
+  function finishFree() {
+    if (FREE.finished) { return; }
+    var v = freeText.value;
+    var w = countWords(v), c = countChars(v);
+
+    if (!w) {
+      freeStatus.textContent = "Chưa có chữ nào — viết vài chữ rồi bấm Hoàn thành nhé.";
+      freeText.focus();
+      return;
+    }
+
+    if (FREE.startedAt) { FREE.elapsed = Date.now() - FREE.startedAt; }
+    stopFreeTimer();
+    FREE.finished = true;
+    FREE.lastValid = v;
+    freeText.readOnly = true;
+    freeText.classList.remove("locked");
+    btnFinish.disabled = true;
+
+    var ms = FREE.elapsed;
+    var wpm = (ms > 700) ? Math.round(w / (ms / 60000)) : 0;
+
+    freeResult.hidden = false;
+    freeResult.innerHTML =
+      "<h2>Hoàn thành 🎉</h2>" +
+      '<div class="rgrid">' +
+        "<div><b>" + w + "</b><span>Số chữ</span></div>" +
+        "<div><b>" + fmtTime(ms) + "</b><span>Thời gian</span></div>" +
+        "<div><b>" + wpm + "</b><span>Chữ / phút</span></div>" +
+        "<div><b>" + c + "</b><span>Ký tự (bỏ cách, dấu câu)</span></div>" +
+      "</div>" +
+      '<p class="muted" style="margin:0">Chế độ: ' +
+        (FREE.mode === "limit" ? ("giới hạn " + LIMIT + " chữ") : "không giới hạn") +
+        " · Đồng hồ tính từ chữ đầu tiên bạn gõ tới lúc bấm Hoàn thành. Bấm “Viết lại” để làm bài mới.</p>";
+
+    freeStatus.textContent = "Đã chốt: " + w + " chữ trong " + fmtTime(ms) + ".";
+    freeStats();
+    saveFree();
+    try { freeResult.scrollIntoView({ block: "nearest" }); } catch (e) {}
+  }
+
+  pillFree.onclick = function () { if (!FREE.finished) { setMode("free"); } };
+  pillLimit.onclick = function () { if (!FREE.finished) { setMode("limit"); } };
+  btnFinish.onclick = finishFree;
+  btnReset.onclick = resetFree;
+
+  /* khôi phục bản nháp */
+  (function restoreFree() {
+    var d = null;
+    try { d = JSON.parse(localStorage.getItem(LS_FREE) || "null"); } catch (e) {}
+    if (d && typeof d.text === "string") {
+      freeText.value = d.text;
+      FREE.lastValid = d.text;
+      if (d.mode === "limit") { FREE.mode = "limit"; }
+    }
+    pillFree.classList.toggle("on", FREE.mode === "free");
+    pillLimit.classList.toggle("on", FREE.mode === "limit");
+    limWrap.hidden = (FREE.mode !== "limit");
+    if (FREE.mode === "limit" && countWords(freeText.value) > LIMIT) {
+      freeText.value = cutToWords(freeText.value, LIMIT);
+      FREE.lastValid = freeText.value;
+    }
+    freeStats();
+  })();
+
+  /* mở đúng trang theo hash khi tải lần đầu */
+  go((location.hash || "").replace("#", "") || "home");
+})();
+</script>
+</body>
+</html>
